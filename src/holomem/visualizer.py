@@ -62,10 +62,25 @@ def build_visualization_data(mem: Memory | None = None) -> dict[str, Any]:
     sigma = round(1.0 / float(np.sqrt(dim)), 5)
 
     # 1. Episode hologram & role-unbinding resonance
-    ep1_p = mem._ep_packed[mem._ep_index["ep:1"]] if "ep:1" in mem._ep_index else mem._ep_packed[0]
-    role_target_p = pack_bipolar(mem.encoder.encode_role("target"))
-    unbound_target = np.bitwise_xor(ep1_p, role_target_p)
-    target_hits = mem.global_codebook.cleanup(unbound_target, top_k=8, threshold=-1.0)
+    episode_data: dict[str, Any] = {"id": None, "hologram_bits": [], "unbound_bits": [], "spectrum": []}
+    if len(mem._ep_meta) > 0:
+        if "ep:1" in mem._ep_index and mem._ep_active[mem._ep_index["ep:1"]]:
+            ep_idx = mem._ep_index["ep:1"]
+            ep_id = "ep:1"
+        else:
+            active_indices = np.flatnonzero(mem._ep_active[: len(mem._ep_meta)])
+            ep_idx = int(active_indices[0]) if len(active_indices) > 0 else 0
+            ep_id = mem._ep_meta[ep_idx].episode_id
+        ep1_p = mem._ep_packed[ep_idx]
+        role_target_p = pack_bipolar(mem.encoder.encode_role("target"))
+        unbound_target = np.bitwise_xor(ep1_p, role_target_p)
+        target_hits = mem.global_codebook.cleanup(unbound_target, top_k=8, threshold=-1.0)
+        episode_data = {
+            "id": ep_id,
+            "hologram_bits": _to_bit_list(ep1_p),
+            "unbound_bits": _to_bit_list(unbound_target),
+            "spectrum": [{"label": lbl, "score": round(sc, 4)} for lbl, sc in target_hits],
+        }
 
     # 2. Kanerva analogy: USA ⊗ Japan ⊗ Dollar -> Yen
     analogy_data: dict[str, Any] = {}
@@ -111,12 +126,7 @@ def build_visualization_data(mem: Memory | None = None) -> dict[str, Any]:
         "dim": dim,
         "bytes_per_vector": dim // 8,
         "noise_floor_sigma": sigma,
-        "episode": {
-            "id": "ep:1",
-            "hologram_bits": _to_bit_list(ep1_p),
-            "unbound_bits": _to_bit_list(unbound_target),
-            "spectrum": [{"label": lbl, "score": round(sc, 4)} for lbl, sc in target_hits],
-        },
+        "episode": episode_data,
         "analogy": analogy_data,
         "forgetting": forget_demo,
     }
@@ -127,7 +137,14 @@ def export_html_visualizer(output_path: str | Path, mem: Memory | None = None) -
     payload = build_visualization_data(mem)
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    data_json = json.dumps(payload)
+    data_json = (
+        json.dumps(payload)
+        .replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
 
     html = f"""<!DOCTYPE html>
 <html lang="en">
@@ -224,13 +241,22 @@ function drawBits(canvasId, bits) {{
   ctx.putImageData(img, 0, 0);
 }}
 
+function escHtml(str) {{
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}}
+
 function renderSpectrum(items, highlight) {{
   return items.map(it => {{
     const pct = Math.max(0, Math.min(100, Math.round(it.score * 100)));
     const isHit = it.score > 0.15;
     const color = (highlight && it.label === highlight) ? "var(--good)" : (isHit ? "var(--accent)" : "#3b4c73");
     return `<div class="bar-row">
-      <div class="mono">${{it.label}}</div>
+      <div class="mono">${{escHtml(it.label)}}</div>
       <div class="bar-track"><div class="bar-fill" style="width:${{pct}}%;background:${{color}}"></div></div>
       <div class="mono" style="text-align:right">${{it.score.toFixed(3)}}</div>
     </div>`;
@@ -300,7 +326,7 @@ function showTab(name, btn) {{
           <canvas id="c-res"></canvas>
         </div>
         <div class="card">
-          <h2>${{a.title}}</h2>
+          <h2>${{escHtml(a.title || "No analogy frames defined")}}</h2>
           <div class="desc">Resolved via bitwise algebra in microseconds — zero neural network passes, zero LLM tokens.</div>
           ${{renderSpectrum(a.spectrum, "Yen")}}
         </div>

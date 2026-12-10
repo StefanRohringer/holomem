@@ -255,6 +255,12 @@ def test_embedding_adapters_and_caching(monkeypatch: pytest.MonkeyPatch) -> None
     with pytest.raises(RuntimeError, match="OPENAI_API_KEY"):
         openai("hello")
 
+    # Security: block non-HTTP(S) schemes (e.g. file:// SSRF)
+    with pytest.raises(ValueError, match="http://"):
+        OllamaEmbedding(base_url="file:///etc/passwd")
+    with pytest.raises(ValueError, match="http://"):
+        OpenAIEmbedding(api_key="test", base_url="ftp://example.com")
+
 
 def test_hologram_visualizer_ascii_and_html(tmp_path: Path) -> None:
     from holomem import build_visualization_data, export_html_visualizer, render_ascii_hologram
@@ -275,3 +281,14 @@ def test_hologram_visualizer_ascii_and_html(tmp_path: Path) -> None:
     html_text = out_html.read_text(encoding="utf-8")
     assert "holomem — Interactive Hologram Visualizer" in html_text
     assert "USA ⊗ Japan ⊗ Dollar" in html_text
+
+    # Security: untrusted labels containing </script> or HTML must be escaped
+    xss_mem = Memory()
+    xss_mem.remember(agent="Alice", target="</script><img src=x onerror=alert(1)>")
+    xss_html = export_html_visualizer(tmp_path / "xss.html", mem=xss_mem).read_text(encoding="utf-8")
+    assert "</script><img" not in xss_html
+    assert "\\u003c/script\\u003e" in xss_html
+
+    # Edge case: empty Memory must not crash visualizer
+    empty_data = build_visualization_data(Memory())
+    assert empty_data["episode"]["id"] is None

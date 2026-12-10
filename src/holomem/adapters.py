@@ -11,10 +11,21 @@ from __future__ import annotations
 import json
 import os
 import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any, Callable
 
 import numpy as np
+
+
+def _validate_http_url(base_url: str) -> str:
+    cleaned = base_url.strip().rstrip("/")
+    parsed = urllib.parse.urlparse(cleaned)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        raise ValueError(
+            f"base_url must be a valid http:// or https:// URL, got '{base_url}'."
+        )
+    return cleaned
 
 
 class OllamaEmbedding:
@@ -34,7 +45,7 @@ class OllamaEmbedding:
         timeout: float = 30.0,
     ) -> None:
         self.model = model
-        self.base_url = base_url.rstrip("/")
+        self.base_url = _validate_http_url(base_url)
         self.timeout = float(timeout)
 
     def __call__(self, text: str) -> np.ndarray:
@@ -88,7 +99,7 @@ class OpenAIEmbedding:
     ) -> None:
         self.model = model
         self.api_key = api_key or os.environ.get("OPENAI_API_KEY", "")
-        self.base_url = base_url.rstrip("/")
+        self.base_url = _validate_http_url(base_url)
         self.timeout = float(timeout)
 
     def __call__(self, text: str) -> np.ndarray:
