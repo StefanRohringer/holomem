@@ -50,9 +50,9 @@ Measured on Python 3.10 + NumPy 1.26 (single laptop CPU):
 ## Quickstart (3 Lines of Python)
 
 ```bash
-pip install -e .
+pip install git+https://github.com/StefanRohringer/holomem.git
 # Optional: include MCP server support
-pip install -e ".[mcp]"
+pip install "holomem[mcp] @ git+https://github.com/StefanRohringer/holomem.git"
 ```
 
 ```python
