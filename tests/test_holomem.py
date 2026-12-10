@@ -228,3 +228,50 @@ def test_mcp_server_creation(tmp_path: Path) -> None:
     server, mem = create_mcp_server(snapshot_path=tmp_path / "mcp_mem.npz")
     assert server is not None
     assert mem.stats()["dim"] == 10_240
+
+
+def test_embedding_adapters_and_caching(monkeypatch: pytest.MonkeyPatch) -> None:
+    from holomem import OllamaEmbedding, OpenAIEmbedding, cached_embedding
+
+    calls = {"n": 0}
+
+    def fake_embed(text: str) -> np.ndarray:
+        calls["n"] += 1
+        rng = np.random.default_rng(abs(hash(text)) % (2**32))
+        return rng.standard_normal(128).astype(np.float32)
+
+    cached = cached_embedding(fake_embed)
+    v1 = cached("billing issue")
+    v2 = cached("billing issue")
+    assert calls["n"] == 1
+    assert np.array_equal(v1, v2)
+
+    # Verify adapter configuration & missing API key guard
+    ollama = OllamaEmbedding(model="nomic-embed-text", base_url="http://localhost:11434/")
+    assert ollama.base_url == "http://localhost:11434"
+
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    openai = OpenAIEmbedding(api_key="")
+    with pytest.raises(RuntimeError, match="OPENAI_API_KEY"):
+        openai("hello")
+
+
+def test_hologram_visualizer_ascii_and_html(tmp_path: Path) -> None:
+    from holomem import build_visualization_data, export_html_visualizer, render_ascii_hologram
+
+    data = build_visualization_data()
+    assert data["dim"] == 10_240
+    assert data["bytes_per_vector"] == 1280
+    assert data["episode"]["spectrum"][0]["label"] == "Bob"
+    assert data["analogy"]["spectrum"][0]["label"] == "Yen"
+    assert data["forgetting"]["conflict_detected"] is True
+    assert data["forgetting"]["after_spectrum"][0]["label"] == "Berlin"
+
+    ascii_art = render_ascii_hologram(random_bipolar(10_240, "viz"), width=32, rows=4)
+    assert len(ascii_art.splitlines()) == 4
+
+    out_html = export_html_visualizer(tmp_path / "viz.html")
+    assert out_html.exists()
+    html_text = out_html.read_text(encoding="utf-8")
+    assert "holomem — Interactive Hologram Visualizer" in html_text
+    assert "USA ⊗ Japan ⊗ Dollar" in html_text

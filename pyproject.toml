@@ -4,18 +4,48 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "holomem"
-version = "0.1.0"
-description = "Zero-GPU Semantic Hyperdimensional Memory (VSA/HDC) for AI Agents — 1.25 KB holographic episodes, O(1) surgical forgetting, zero-LLM analogies, and MCP server."
+version = "0.2.0"
+description = "Zero-GPU Semantic Hyperdimensional Memory (VSA/HDC) for AI Agents — 1.25 KB holographic episodes, O(1) surgical forgetting, zero-LLM analogies, interactive visualizer, and MCP server."
 readme = "README.md"
 license = { text = "MIT" }
+authors = [{ name = "Stefan Rohringer" }]
 requires-python = ">=3.10"
+keywords = [
+    "hyperdimensional-computing",
+    "vector-symbolic-architecture",
+    "vsa",
+    "hdc",
+    "agent-memory",
+    "ai-agents",
+    "mcp",
+    "rag",
+    "numpy",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "numpy>=1.24",
 ]
 
 [project.optional-dependencies]
 mcp = ["mcp>=1.0"]
+fastembed = ["fastembed>=0.3"]
+sentence-transformers = ["sentence-transformers>=2.2"]
 dev = ["pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://github.com/StefanRohringer/holomem"
+Repository = "https://github.com/StefanRohringer/holomem"
+Issues = "https://github.com/StefanRohringer/holomem/issues"
 
 [project.scripts]
 holomem-mcp = "holomem.mcp_server:main"

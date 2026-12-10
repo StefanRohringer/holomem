@@ -1,5 +1,9 @@
 # holomem
 
+[![CI](https://github.com/StefanRohringer/holomem/actions/workflows/ci.yml/badge.svg)](https://github.com/StefanRohringer/holomem/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/)
+
 **Don't just store vectors — bind them.**
 
 **Zero-GPU Semantic Hyperdimensional Memory (VSA/HDC) for AI Agents — 1.25 KB holographic episodes, $O(1)$ surgical forgetting, zero-LLM analogies, and a ready-to-use MCP server in pure Python + NumPy.**
@@ -86,13 +90,38 @@ print(mem.inspect("USA"))
 mem.save("agent_memory.npz")
 ```
 
-### Bring Your Own Embedding Model (Optional SimHash Bridge)
+### Built-In Embedding Adapters (Ollama, OpenAI, FastEmbed, SentenceTransformers)
 
-Plug in any dense embedding function (Ollama, OpenAI, Gemini, FastEmbed, SentenceTransformers) to project semantic embeddings into the same compositional VSA space:
+Plug any dense embedding model directly into `holomem`'s SimHash semantic bridge — HTTP adapters (`OllamaEmbedding`, `OpenAIEmbedding`) use only Python's standard library with zero extra dependencies:
 
 ```python
-mem = Memory(embedding_fn=my_embed_fn)
+from holomem import Memory, OllamaEmbedding, OpenAIEmbedding, cached_embedding
+
+# Local Ollama (zero extra deps)
+mem = Memory(embedding_fn=cached_embedding(OllamaEmbedding(model="nomic-embed-text")))
+
+# Or OpenAI / vLLM / LiteLLM / LM Studio
+# mem = Memory(embedding_fn=cached_embedding(OpenAIEmbedding(model="text-embedding-3-small")))
+
 mem.remember(topic="billing issue with invoice", customer="Alice", semantic_fields=["topic"])
+```
+
+---
+
+## Interactive Hologram Visualizer
+
+Inspect 10,240-bit (1.25 KB) hypervectors, live role unbinding, Kanerva analogies, and $O(1)$ surgical forgetting right in your browser or terminal:
+
+```bash
+PYTHONPATH=src python3 examples/visualize_hologram.py --out holomem_visualizer.html
+```
+
+Or generate it directly from Python:
+
+```python
+from holomem import export_html_visualizer
+
+export_html_visualizer("holomem_visualizer.html")
 ```
 
 ---
@@ -123,10 +152,12 @@ Exposed tools:
 src/holomem/
 ├── algebra.py      # Bipolar MAP, uint64 XOR+POPCNT, Holographic Prefix Cascade
 ├── encoders.py     # Identity, NGramTextEncoder, SimHashAdapter, Binarized RFF, DualChannel
+├── adapters.py     # Built-in Ollama, OpenAI, FastEmbed & SentenceTransformers adapters
 ├── codebook.py     # Contiguous uint64 packed cleanup memory (1.25 KB/symbol)
 ├── resonator.py    # Gauss-Seidel annealed Resonator Network for multi-factor decoding
 ├── memory.py       # High-level Memory engine (episodes, analogies, beliefs, conflicts)
 ├── persistence.py  # Safe, pickle-free .npz snapshot persistence
+├── visualizer.py   # Terminal ASCII & self-contained interactive HTML hologram visualizer
 └── mcp_server.py   # Ready-to-use stdio MCP server (SDK v1 & v2 compatible)
 ```
 
@@ -153,8 +184,8 @@ PYTHONPATH=src python3 -m pytest -v
 
 ## Roadmap
 
-- **v0.1 (Current):** Pure Python + NumPy core, Semantic Bridge, Holographic Prefix Cascade, Resonator Network, $O(1)$ forgetting, `.npz` persistence, MCP server, reproducible CPU benchmarks.
-- **v0.2:** Built-in embedding adapters (`Ollama`, `FastEmbed`, `OpenAI`), interactive hologram visualizer.
+- **v0.1:** Pure Python + NumPy core, Semantic Bridge, Holographic Prefix Cascade, Resonator Network, $O(1)$ forgetting, `.npz` persistence, MCP server, reproducible CPU benchmarks.
+- **v0.2 (Current):** Zero-dependency `Ollama` & `OpenAI` embedding adapters (+ `FastEmbed` & `SentenceTransformers`), interactive HTML & ASCII hologram visualizer, GitHub Actions CI & PyPI Trusted Publishing.
 - **v0.3:** Optional drop-in Rust/SIMD (`PyO3`, AVX2/NEON) backend behind the exact same Python API for 10–50× throughput at multi-million episode scale.
 
 ## License
