@@ -47,6 +47,19 @@ Measured on Python 3.10 + NumPy 1.26 (single laptop CPU):
 
 *\*Note: In `benchmarks/run_all.py`, the dense RAG baseline (`_dense_rag_embed`) simulates a 384-d bag-of-tokens embedding (normalized sum of random unit vectors per token) to illustrate role-swap ambiguity — it is not a benchmark against a pretrained transformer embedding model.*
 
+### Real Embedding Baseline Check (`benchmarks/bench_real_embeddings.py`)
+
+Measured on CPU with **`fastembed` (`BAAI/bge-small-en-v1.5`)** on 500 directed cycle pairs (`svc_i blocks svc_{i+1}`, 200 role queries, `--seed 123`):
+
+```bash
+PYTHONPATH=src python3 benchmarks/bench_real_embeddings.py --provider fastembed --facts 500 --queries 200
+```
+
+| System | Top-1 Accuracy | Write Time (500 facts) | Query Latency (P50) |
+| :--- | :--- | :--- | :--- |
+| **`holomem`** | **100.00%** | **0.26 s** | 1.43 ms (full query) |
+| `BAAI/bge-small-en-v1.5` (`fastembed`) | **33.00%** | 3.40 s | 0.09 ms *(matrix scan only, excl. query embedding)* |
+
 ---
 
 ## Quickstart (3 Lines of Python)
