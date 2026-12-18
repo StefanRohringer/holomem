@@ -40,10 +40,12 @@ Measured on Python 3.10 + NumPy 1.26 (single laptop CPU):
 
 | Benchmark | `holomem` v0.1 | Baseline / Notes |
 | :--- | :--- | :--- |
-| **1. Role-Swap Torture Test** (10,000 swappable `A blocks B` facts) | **100.00% Top-1** (P50: **6.62 ms**) | Dense Embedding RAG: **54.50% Top-1** |
+| **1. Role-Swap Torture Test** (10,000 swappable `A blocks B` facts) | **100.00% Top-1** (P50: **6.62 ms**) | Simulated bag-of-tokens dense RAG baseline*: **54.50% Top-1** |
 | **2. Zero-LLM Kanerva Analogies** (500 queries, 100 structured frames) | **100.00% Top-1** (P50: **0.79 ms**) | **0 LLM tokens**, 0 API calls |
 | **3. $O(1)$ Forgetting & Contradiction Immunity** (1,000 updates + 200 deletes) | **100.00% new belief**, **0.00% stale leak** | 1000/1000 conflicts auto-resolved (1.21 ms avg) |
 | **4. CPU Scaling** (100,000 × 10,240-bit episodes, 1/4 cue) | **100.00% Recall@1**, **134.3 MB RAM** | Scan P50: **21.37 ms** \| P99: **23.88 ms** |
+
+*\*Note: In `benchmarks/run_all.py`, the dense RAG baseline (`_dense_rag_embed`) simulates a 384-d bag-of-tokens embedding (normalized sum of random unit vectors per token) to illustrate role-swap ambiguity — it is not a benchmark against a pretrained transformer embedding model.*
 
 ---
 
