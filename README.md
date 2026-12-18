@@ -1,6 +1,7 @@
 # holomem
 
 [![CI](https://github.com/StefanRohringer/holomem/actions/workflows/ci.yml/badge.svg)](https://github.com/StefanRohringer/holomem/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/holomem-vsa.svg)](https://pypi.org/project/holomem-vsa/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](https://www.python.org/)
 
@@ -65,10 +66,11 @@ PYTHONPATH=src python3 benchmarks/bench_real_embeddings.py --provider fastembed 
 ## Quickstart (3 Lines of Python)
 
 ```bash
-pip install git+https://github.com/StefanRohringer/holomem.git
+pip install holomem-vsa
 # Optional: include MCP server support
-pip install "holomem-vsa[mcp] @ git+https://github.com/StefanRohringer/holomem.git"
-# PyPI distribution name: holomem-vsa (`pip install holomem-vsa`, `pip install "holomem-vsa[mcp]"`)
+pip install "holomem-vsa[mcp]"
+# Or install latest directly from GitHub:
+# pip install git+https://github.com/StefanRohringer/holomem.git
 ```
 
 ```python
