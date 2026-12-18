@@ -67,7 +67,8 @@ PYTHONPATH=src python3 benchmarks/bench_real_embeddings.py --provider fastembed 
 ```bash
 pip install git+https://github.com/StefanRohringer/holomem.git
 # Optional: include MCP server support
-pip install "holomem[mcp] @ git+https://github.com/StefanRohringer/holomem.git"
+pip install "holomem-vsa[mcp] @ git+https://github.com/StefanRohringer/holomem.git"
+# PyPI distribution name: holomem-vsa (`pip install holomem-vsa`, `pip install "holomem-vsa[mcp]"`)
 ```
 
 ```python

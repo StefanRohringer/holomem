@@ -28,7 +28,7 @@ def _get_mcp_cls() -> Any:
             return FastMCP
         except ImportError as exc:
             raise ImportError(
-                "MCP support requires the `mcp` package. Install it with `pip install holomem[mcp]`."
+                "MCP support requires the `mcp` package. Install it with `pip install holomem-vsa[mcp]`."
             ) from exc
 
 

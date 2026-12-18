@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "holomem"
+name = "holomem-vsa"
 version = "0.2.0"
 description = "Zero-GPU Semantic Hyperdimensional Memory (VSA/HDC) for AI Agents — 1.25 KB holographic episodes, O(1) surgical forgetting, zero-LLM analogies, interactive visualizer, and MCP server."
 readme = "README.md"
